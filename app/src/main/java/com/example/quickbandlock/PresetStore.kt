@@ -1,6 +1,7 @@
 package com.example.quickbandlock
 
 import android.content.Context
+import dev.ririxi.bunnylock.core.Bands
 import dev.ririxi.bunnylock.modem.Group
 import org.json.JSONArray
 import org.json.JSONObject
@@ -112,6 +113,17 @@ object PresetStore {
     private const val KEY_WIDGET_PREFIX = "widget_"
     private const val KEY_ACTIVE_PREFIX = "active_sim_"
     private const val KEY_PENDING_PIN_PRESET = "pending_pin_preset"
+    private const val KEY_RESTORE_PROMPTED = "restore_prompted"
+
+    fun bandDisplayLabel(meta: BandGroupMeta, band: Int): String {
+        val mhz = when (meta.key) {
+            "NR", "NR_SA", "NR_NSA" -> Bands.NR_FREQUENCY_NAMES[band]
+            "LTE" -> Bands.LTE_FREQUENCY_NAMES[band]
+            "WCDMA" -> Bands.WCDMA_FREQUENCY_NAMES[band]
+            else -> null
+        }
+        return if (mhz != null) "${meta.prefix}$band ($mhz MHz)" else "${meta.prefix}$band"
+    }
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -239,5 +251,74 @@ object PresetStore {
         val id = prefs(context).getString(KEY_PENDING_PIN_PRESET, null)
         if (id != null) prefs(context).edit().remove(KEY_PENDING_PIN_PRESET).apply()
         return id
+    }
+
+    fun hasCustomPresets(context: Context): Boolean =
+        loadPresets(context).any { !it.isUnlockAll }
+
+    fun hasPromptedRestore(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_RESTORE_PROMPTED, false)
+
+    fun markRestorePrompted(context: Context) {
+        prefs(context).edit().putBoolean(KEY_RESTORE_PROMPTED, true).apply()
+    }
+
+    fun exportBackupJson(context: Context): String {
+        val p = prefs(context)
+        val presetsArr = JSONArray()
+        loadPresets(context).forEach { presetsArr.put(it.toJson()) }
+
+        val activeObj = JSONObject()
+        p.all.forEach { (key, value) ->
+            if (key.startsWith(KEY_ACTIVE_PREFIX) && value is String) {
+                activeObj.put(key.removePrefix(KEY_ACTIVE_PREFIX), value)
+            }
+        }
+
+        val root = JSONObject().apply {
+            put("version", 1)
+            put("exportedAt", System.currentTimeMillis())
+            put("presets", presetsArr)
+            put("activeBySim", activeObj)
+            p.getString(KEY_SUPPORTED, null)?.let { raw ->
+                runCatching { put("supportedBands", JSONObject(raw)) }
+            }
+            p.getString(KEY_BACKEND_NAME, null)?.let { put("backend", it) }
+        }
+        return root.toString(2)
+    }
+
+    fun importBackupJson(context: Context, jsonText: String): Result<Int> = runCatching {
+        val root = JSONObject(jsonText)
+        val arr = root.optJSONArray("presets")
+            ?: throw IllegalArgumentException("Backup file does not contain presets")
+
+        val restored = mutableListOf<BandPreset>()
+        for (i in 0 until arr.length()) {
+            restored.add(BandPreset.fromJson(arr.getJSONObject(i)))
+        }
+        if (restored.isEmpty()) {
+            throw IllegalArgumentException("No presets found in backup file")
+        }
+
+        savePresets(context, restored)
+
+        val editor = prefs(context).edit()
+        root.optJSONObject("activeBySim")?.let { activeObj ->
+            val keys = activeObj.keys()
+            while (keys.hasNext()) {
+                val simKey = keys.next()
+                editor.putString(KEY_ACTIVE_PREFIX + simKey, activeObj.optString(simKey))
+            }
+        }
+        root.optJSONObject("supportedBands")?.let {
+            editor.putString(KEY_SUPPORTED, it.toString())
+        }
+        root.optString("backend", "").takeIf { it.isNotBlank() }?.let {
+            editor.putString(KEY_BACKEND_NAME, it)
+        }
+        editor.putBoolean(KEY_RESTORE_PROMPTED, true).apply()
+
+        restored.size
     }
 }

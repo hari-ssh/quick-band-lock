@@ -127,6 +127,7 @@ class CycleWidgetProvider : AppWidgetProvider() {
                 if (result.isSuccess) {
                     PresetWidgetProvider.updateAllWidgets(appContext)
                     updateAllWidgets(appContext)
+                    BandCycleTileService.requestTileRefresh(appContext)
                     Toast.makeText(appContext, result.getOrNull(), Toast.LENGTH_SHORT).show()
                 } else {
                     val err = result.exceptionOrNull()?.message ?: "Error"

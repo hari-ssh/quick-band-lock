@@ -25,6 +25,7 @@ import kotlinx.coroutines.withContext
 
 class MainActivity : Activity() {
     private val REQ_PERMS = 101
+    private val REQ_IMPORT_FIRST_OPEN = 301
     private val uiScope = CoroutineScope(Dispatchers.Main + Job())
 
     private lateinit var statusView: TextView
@@ -51,13 +52,25 @@ class MainActivity : Activity() {
             setPadding(dp(16), dp(20), dp(16), dp(32))
         }
 
+        val headerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
         val title = TextView(this).apply {
             text = "Quick Band Lock"
             textSize = 24f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
         }
-        root.addView(title)
+        headerRow.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        headerRow.addView(Button(this).apply {
+            text = "Settings"
+            textSize = 12f
+            setOnClickListener {
+                startActivity(Intent(this@MainActivity, SettingsActivity::class.java))
+            }
+        })
+        root.addView(headerRow)
 
         statusView = TextView(this).apply {
             textSize = 13f
@@ -164,6 +177,52 @@ class MainActivity : Activity() {
             updateStatusFromCache()
         }
         renderPresets()
+        maybePromptRestore()
+    }
+
+    private fun maybePromptRestore() {
+        if (PresetStore.hasPromptedRestore(this) || PresetStore.hasCustomPresets(this)) return
+        PresetStore.markRestorePrompted(this)
+        AlertDialog.Builder(this)
+            .setTitle("Restore from a backup?")
+            .setMessage("If you saved a Quick Band Lock backup file before, you can restore your presets and Quick Cycle list now.")
+            .setPositiveButton("Restore Backup") { _, _ ->
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "*/*"
+                    putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain"))
+                }
+                runCatching {
+                    startActivityForResult(intent, REQ_IMPORT_FIRST_OPEN)
+                }.onFailure {
+                    Toast.makeText(this, "Could not open file picker", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Start Fresh", null)
+            .show()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_IMPORT_FIRST_OPEN || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        val res = runCatching {
+            val text = contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use {
+                it.readText()
+            } ?: error("Cannot read file")
+            PresetStore.importBackupJson(this, text).getOrThrow()
+        }
+        if (res.isSuccess) {
+            PresetWidgetProvider.updateAllWidgets(this)
+            CycleWidgetProvider.updateAllWidgets(this)
+            BandCycleTileService.requestTileRefresh(this)
+            updateStatusFromCache()
+            renderPresets()
+            Toast.makeText(this, "Restored ${res.getOrNull()} presets", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(this, "Restore failed: ${res.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
+        }
     }
 
     @SuppressLint("MissingPermission")
@@ -278,6 +337,7 @@ class MainActivity : Activity() {
                 setOnClickListener {
                     val nowInCycle = PresetStore.toggleInCycle(this@MainActivity, preset.id)
                     CycleWidgetProvider.updateAllWidgets(this@MainActivity)
+                    BandCycleTileService.requestTileRefresh(this@MainActivity)
                     renderPresets()
                     val msg = if (nowInCycle) "Added ${preset.name} to Quick Cycle" else "Removed ${preset.name} from Quick Cycle"
                     Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
@@ -304,6 +364,7 @@ class MainActivity : Activity() {
                                 PresetStore.deletePreset(this@MainActivity, preset.id)
                                 PresetWidgetProvider.updateAllWidgets(this@MainActivity)
                                 CycleWidgetProvider.updateAllWidgets(this@MainActivity)
+                                BandCycleTileService.requestTileRefresh(this@MainActivity)
                                 renderPresets()
                             }
                             .setNegativeButton("Cancel", null)
@@ -332,6 +393,7 @@ class MainActivity : Activity() {
                 statusView.text = result.getOrNull()
                 PresetWidgetProvider.updateAllWidgets(this@MainActivity)
                 CycleWidgetProvider.updateAllWidgets(this@MainActivity)
+                BandCycleTileService.requestTileRefresh(this@MainActivity)
                 renderPresets()
             } else {
                 val err = result.exceptionOrNull()?.message ?: "Failed"

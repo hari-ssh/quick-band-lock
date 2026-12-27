@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:tint="#FFFFFF"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 4 ascending signal bars (left/center) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M3,18h2.5v-3H3V18zM7,18h2.5v-6H7V18zM11,18h2.5v-9H11V18zM15,10.5V6h2.5v4.5H15z" />
+    <!-- Lock badge (bottom-right) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M20,14v-1.2c0,-1.1 -0.9,-2 -2,-2s-2,0.9 -2,2V14c-0.55,0 -1,0.45 -1,1v4c0,0.55 0.45,1 1,1h4c0.55,0 1,-0.45 1,-1v-4C21,14.45 20.55,14 20,14zM18.9,14h-1.8v-1.2c0,-0.5 0.4,-0.9 0.9,-0.9s0.9,0.4 0.9,0.9V14z" />
+</vector>

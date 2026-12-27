@@ -243,15 +243,15 @@ class PresetEditorActivity : Activity() {
                 })
             } else {
                 val chosen = selectedBands.getOrPut(meta.key) { mutableSetOf() }
-                // Render checkboxes in tidy 3-column rows
-                val chunked = bands.chunked(3)
+                // Render checkboxes in clean 2-column rows with MHz labels
+                val chunked = bands.chunked(2)
                 for (rowBands in chunked) {
                     val row = LinearLayout(this).apply {
                         orientation = LinearLayout.HORIZONTAL
                     }
                     for (band in rowBands) {
                         val cb = CheckBox(this).apply {
-                            text = "${meta.prefix}$band"
+                            text = PresetStore.bandDisplayLabel(meta, band)
                             setTextColor(Color.WHITE)
                             textSize = 13f
                             isChecked = band in chosen
@@ -261,7 +261,7 @@ class PresetEditorActivity : Activity() {
                         }
                         row.addView(cb, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                     }
-                    repeat(3 - rowBands.size) {
+                    repeat(2 - rowBands.size) {
                         row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
                     }
                     groupCard.addView(row)
@@ -318,6 +318,7 @@ class PresetEditorActivity : Activity() {
         PresetStore.upsertPreset(this, preset)
         PresetWidgetProvider.updateAllWidgets(this)
         CycleWidgetProvider.updateAllWidgets(this)
+        BandCycleTileService.requestTileRefresh(this)
         Toast.makeText(this, "Saved: ${preset.name}", Toast.LENGTH_SHORT).show()
 
         if (pinAfter) {
