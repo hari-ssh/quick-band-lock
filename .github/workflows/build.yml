@@ -1,9 +1,12 @@
-name: Build QuickBandLock APK
+name: Build AccessBandLock APK
 
 on:
   push:
     branches: [ "main" ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -28,8 +31,41 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Upload Debug APK
+      - name: Prepare versioned APK
+        id: apk
+        run: |
+          VERSION="$(sed -nE 's/.*versionName\s*=\s*"([^"]+)".*/\1/p' app/build.gradle.kts | head -n1)"
+          if [ -z "$VERSION" ]; then
+            echo "Could not read versionName from app/build.gradle.kts" >&2
+            exit 1
+          fi
+          APK_NAME="AccessBandLock_v${VERSION}.apk"
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/${APK_NAME}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+          echo "apk_path=dist/${APK_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: QuickBandLock-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: AccessBandLock_v${{ steps.apk.outputs.version }}
+          path: ${{ steps.apk.outputs.apk_path }}
+
+      - name: Publish Direct APK Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.apk.outputs.tag }}
+          APK_PATH: ${{ steps.apk.outputs.apk_path }}
+          VERSION: ${{ steps.apk.outputs.version }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_PATH" --clobber
+          else
+            gh release create "$TAG" "$APK_PATH" \
+              --title "Access Band Lock v${VERSION}" \
+              --latest \
+              --generate-notes
+          fi
+
