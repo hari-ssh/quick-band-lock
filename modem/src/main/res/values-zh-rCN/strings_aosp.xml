@@ -23,7 +23,7 @@
 
     <string name="aosp_ims_kept">Android 保留了之前的设置。此 SIM 的运营商配置可能不允许此更改。</string>
 
-    <string name="aosp_no_subscription">Android 没有这张 SIM 卡的有效订阅，无法下发锁定。请检查 SIM 卡已插入并启用，且 Quick Band Lock 已获得“电话”权限。</string>
+    <string name="aosp_no_subscription">Android 没有这张 SIM 卡的有效订阅，无法下发锁定。请检查 SIM 卡已插入并启用，且 Access Band Lock 已获得“电话”权限。</string>
     <string name="aosp_channels_rejected">Android 射频服务拒绝了这次锁定。</string>
     <string name="aosp_channels_rejected_fewer">Android 射频服务拒绝了这次锁定。在这台手机上，选择不超过 %1$d 个频段或许可行。</string>
     <string name="aosp_channels_rejected_split">Android 射频服务拒绝了这次锁定，按每组 %1$d 个频段拆分后仍被拒绝。在这台手机上，选择不超过 %1$d 个频段或许可行。</string>

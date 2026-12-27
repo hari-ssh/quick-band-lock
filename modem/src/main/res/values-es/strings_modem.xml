@@ -65,8 +65,8 @@
     <string name="modem_note_radio_restarted">La radio se reinició para aplicar el cambio.</string>
     <string name="modem_note_radio_restart_failed">No se pudo reiniciar la radio. %1$s Activa y desactiva el modo avión para aplicar el cambio.</string>
     <string name="modem_note_old_nr_bands">Si el teléfono sigue en las bandas 5G anteriores, bloquea 5G en las que necesites, %1$d como máximo. Eso sustituye al bloqueo anterior.</string>
-    <string name="modem_note_kept_lock_refused">Este teléfono mantuvo el bloqueo anterior tras desbloquear, y rechazó todas las listas de bandas completas que probó Quick Band Lock.</string>
-    <string name="modem_note_kept_lock_renamed">Este teléfono mantuvo el bloqueo anterior tras desbloquear, así que Quick Band Lock volvió a indicar todas las bandas.</string>
+    <string name="modem_note_kept_lock_refused">Este teléfono mantuvo el bloqueo anterior tras desbloquear, y rechazó todas las listas de bandas completas que probó Access Band Lock.</string>
+    <string name="modem_note_kept_lock_renamed">Este teléfono mantuvo el bloqueo anterior tras desbloquear, así que Access Band Lock volvió a indicar todas las bandas.</string>
     <string name="modem_note_nr_bands_limit">Solo admite %1$d bandas 5G a la vez, así que ahora están activadas estas: %2$s.</string>
     <string name="modem_note_legacy_back">2G y 3G vuelven a estar activados.</string>
     <string name="modem_note_qc_lte_off">Este módem solo cambia el bloqueo de celda LTE con la radio apagada, así que el modo avión se activó un momento.</string>
@@ -85,22 +85,22 @@
     <string name="modem_pick_band">Elige al menos una banda.</string>
     <string name="modem_last_network">Al menos una red tiene que seguir activada.</string>
     <string name="modem_nr_list_too_long">Este teléfono solo admite %1$d bandas 5G en un bloqueo, así que elige %1$d o menos.</string>
-    <string name="modem_note_needs_channels">Este teléfono necesita las frecuencias visibles junto con las bandas seleccionadas, así que Quick Band Lock las incluyó en el bloqueo.</string>
-    <string name="modem_note_bands_left_out">El RIL de este teléfono rechazó el bloqueo que incluía %1$s, así que Quick Band Lock bloqueó las demás bandas seleccionadas.</string>
+    <string name="modem_note_needs_channels">Este teléfono necesita las frecuencias visibles junto con las bandas seleccionadas, así que Access Band Lock las incluyó en el bloqueo.</string>
+    <string name="modem_note_bands_left_out">El RIL de este teléfono rechazó el bloqueo que incluía %1$s, así que Access Band Lock bloqueó las demás bandas seleccionadas.</string>
     <string name="modem_no_gsm_1800">El RIL de este teléfono no puede indicar GSM 1800, así que no se puede bloquear 2G solo en 1800.</string>
     <string name="modem_note_gsm_1800_left_out">El RIL de este teléfono no puede indicar GSM 1800, así que el bloqueo 2G lo deja fuera.</string>
     <string name="modem_note_gsm_1800_off">GSM 1800 sigue desactivado mientras haya algún bloqueo: el RIL de este teléfono no puede indicarlo. Prueba \"Desbloquear todo\" para recuperarlo.</string>
     <string name="modem_note_gsm_1800_off_needs_root">GSM 1800 está desactivado: el RIL de este teléfono no puede indicarlo, y desbloquear no lo recupera. Con root, \"Desbloquear todo\" en el backend Qualcomm QMI lo vuelve a activar.</string>
     <string name="modem_note_gsm_1800_still_off">GSM 1800 sigue desactivado: el RIL de este teléfono no puede indicarlo. Con root, \"Desbloquear todo\" en el backend Qualcomm QMI lo vuelve a activar.</string>
-    <string name="modem_note_fell_back">Este teléfono bajó a 2G o 3G con un bloqueo solo por bandas, así que el bloqueo se rehízo con las frecuencias visibles. A partir de ahora, Quick Band Lock lo hará así en este teléfono.</string>
+    <string name="modem_note_fell_back">Este teléfono bajó a 2G o 3G con un bloqueo solo por bandas, así que el bloqueo se rehízo con las frecuencias visibles. A partir de ahora, Access Band Lock lo hará así en este teléfono.</string>
     <string name="modem_note_band_lock_ignored">Android aceptó el bloqueo de %1$s, pero el teléfono sigue en %2$s. Parece que este módem no respeta los bloqueos de bandas enviados de esta forma.</string>
     <string name="modem_note_samsung_menu_hint">En su lugar, puede que funcione el menú de bandas de Samsung, que está en la pantalla Bandas.</string>
     <string name="modem_needs_visible_cell">Este teléfono necesita una celda visible en las bandas %1$s seleccionadas para bloquearlas. Actualiza la lista de celdas y vuelve a intentarlo.</string>
-    <string name="modem_blind_lock_reverted">El teléfono no encontró ninguna celda en las bandas seleccionadas, así que Quick Band Lock volvió a las bandas anteriores.</string>
-    <string name="modem_blind_lock_restore_failed">El teléfono no encontró ninguna celda en las bandas seleccionadas, y Quick Band Lock no pudo volver a las bandas anteriores. Usa \"Desbloquear todo\" para recuperar la cobertura.</string>
+    <string name="modem_blind_lock_reverted">El teléfono no encontró ninguna celda en las bandas seleccionadas, así que Access Band Lock volvió a las bandas anteriores.</string>
+    <string name="modem_blind_lock_restore_failed">El teléfono no encontró ninguna celda en las bandas seleccionadas, y Access Band Lock no pudo volver a las bandas anteriores. Usa \"Desbloquear todo\" para recuperar la cobertura.</string>
     <string name="modem_blind_lock_searching">No hay ninguna celda visible en las bandas %1$s seleccionadas, así que el teléfono tiene que buscar una. Esto puede tardar uno o dos minutos.</string>
 
-    <string name="modem_note_set_by_at">Android lo rechazó, así que Quick Band Lock lo configuró directamente en el módem. Dura hasta que se reinicie el teléfono.</string>
+    <string name="modem_note_set_by_at">Android lo rechazó, así que Access Band Lock lo configuró directamente en el módem. Dura hasta que se reinicie el teléfono.</string>
     <string name="modem_note_mode_airplane">El módem solo cambia de modo con la radio apagada, así que el modo avión se activó un momento.</string>
     <string name="modem_note_mode_reapplied">La SIM %1$d siguió en su red anterior, así que el modo se volvió a configurar activando el modo avión un momento.</string>
     <string name="modem_note_mode_stayed">La SIM %1$d siguió en su red anterior. Puede que el modo se aplique si activas y desactivas el modo avión.</string>
@@ -139,6 +139,6 @@
     <string name="modem_helper_no_answer">El %1$s no respondió a tiempo.</string>
     <string name="modem_root_start_failed">Se denegó el acceso root o el proceso auxiliar de root no pudo iniciarse.</string>
     <string name="modem_root_timed_out">No se concedió el acceso root a tiempo. Revisa tu gestor de root y vuelve a intentarlo.</string>
-    <string name="modem_no_su">No se encontró su. Quick Band Lock necesita root (Magisk, KernelSU o APatch).</string>
+    <string name="modem_no_su">No se encontró su. Access Band Lock necesita root (Magisk, KernelSU o APatch).</string>
     <string name="modem_root_wrong_uid">El proceso auxiliar de root no se está ejecutando como root (uid %1$d).</string>
 </resources>

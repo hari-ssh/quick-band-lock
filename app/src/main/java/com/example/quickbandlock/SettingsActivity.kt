@@ -6,9 +6,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 
@@ -27,94 +25,98 @@ class SettingsActivity : Activity() {
     }
 
     private fun buildUi() {
-        val scroll = ScrollView(this).apply {
-            setBackgroundColor(Color.parseColor("#11131A"))
-        }
+        val scroll = UiStyle.darkScroll(this)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(20), dp(16), dp(32))
         }
 
         root.addView(TextView(this).apply {
             text = "Settings"
-            textSize = 22f
+            textSize = 24f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            setPadding(0, 0, 0, dp(8))
+            setTextColor(Color.parseColor(UiStyle.TEXT_PRIMARY))
+            setPadding(0, 0, 0, dp(6))
         })
 
         summaryView = TextView(this).apply {
             textSize = 13f
-            setTextColor(Color.parseColor("#B0B8C8"))
+            setTextColor(Color.parseColor(UiStyle.TEXT_SECONDARY))
             setPadding(0, 0, 0, dp(16))
         }
         root.addView(summaryView)
 
         val backupCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#1B202C"))
-            setPadding(dp(14), dp(14), dp(14), dp(14))
+            background = UiStyle.cardDrawable(this@SettingsActivity)
+            setPadding(dp(16), dp(16), dp(16), dp(16))
         }
 
         backupCard.addView(TextView(this).apply {
             text = "Backup & Restore"
-            textSize = 16f
+            textSize = 16.5f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
+            setTextColor(Color.parseColor(UiStyle.TEXT_PRIMARY))
         })
 
         backupCard.addView(TextView(this).apply {
-            text = "Your presets are kept automatically when updating the app. Export a backup file to restore after reinstalling or switching phones."
-            textSize = 12f
-            setTextColor(Color.parseColor("#9CA3AF"))
-            setPadding(0, dp(6), 0, dp(12))
+            text = "Presets stay automatically when you update Access Band Lock. Export a JSON backup file to restore after uninstalling, resetting, or switching phones."
+            textSize = 12.5f
+            setLineSpacing(dp(2).toFloat(), 1.15f)
+            setTextColor(Color.parseColor(UiStyle.TEXT_SECONDARY))
+            setPadding(0, dp(6), 0, dp(14))
         })
 
-        backupCard.addView(Button(this).apply {
-            text = "Backup Config (Export JSON)"
-            setOnClickListener { startExportBackup() }
-        }, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { bottomMargin = dp(8) })
+        backupCard.addView(
+            UiStyle.styledButton(this, "Backup Config (Export JSON)", primary = true) {
+                startExportBackup()
+            },
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { bottomMargin = dp(10) },
+        )
 
-        backupCard.addView(Button(this).apply {
-            text = "Restore Config (Import JSON)"
-            setOnClickListener { startImportBackup() }
-        }, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        ))
+        backupCard.addView(
+            UiStyle.styledButton(this, "Restore Config (Import JSON)") {
+                startImportBackup()
+            },
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ),
+        )
 
         root.addView(backupCard, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
+            ViewGroup.LayoutParams.WRAP_CONTENT,
         ).apply { bottomMargin = dp(16) })
 
         val qsCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#1B202C"))
-            setPadding(dp(14), dp(14), dp(14), dp(14))
+            background = UiStyle.cardDrawable(this@SettingsActivity)
+            setPadding(dp(16), dp(16), dp(16), dp(16))
         }
 
         qsCard.addView(TextView(this).apply {
             text = "Notification Bar Quick Tile"
-            textSize = 16f
+            textSize = 16.5f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
+            setTextColor(Color.parseColor(UiStyle.TEXT_PRIMARY))
         })
 
         qsCard.addView(TextView(this).apply {
-            text = "Swipe down twice on your phone, tap the Edit (pencil) button, and drag \"Band Lock\" into your active Quick Settings tiles.\n\n• Tap the tile to cycle through presets marked with \"Cycle\".\n• Press and hold the tile to open this app."
-            textSize = 12f
-            setTextColor(Color.parseColor("#9CA3AF"))
-            setPadding(0, dp(6), 0, 0)
+            text = "Swipe down twice, tap the Edit (pencil) button, and drag \"Band Lock\" into your active Quick Settings tiles.\n\n• Tap the tile to cycle through presets marked \"In Cycle\".\n• Press and hold the tile to open Access Band Lock."
+            textSize = 12.5f
+            setLineSpacing(dp(2).toFloat(), 1.15f)
+            setTextColor(Color.parseColor(UiStyle.TEXT_SECONDARY))
+            setPadding(0, dp(8), 0, 0)
         })
 
         root.addView(qsCard)
 
         scroll.addView(root)
         setContentView(scroll)
+        UiStyle.applyEdgeToEdge(this, scroll, root)
     }
 
     private fun refreshSummary() {
@@ -128,7 +130,7 @@ class SettingsActivity : Activity() {
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "application/json"
-            putExtra(Intent.EXTRA_TITLE, "quick-band-lock-backup.json")
+            putExtra(Intent.EXTRA_TITLE, "access-band-lock-backup.json")
         }
         runCatching {
             startActivityForResult(intent, REQ_EXPORT_BACKUP)
@@ -191,5 +193,5 @@ class SettingsActivity : Activity() {
         }
     }
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+    private fun dp(value: Int): Int = UiStyle.dp(this, value)
 }

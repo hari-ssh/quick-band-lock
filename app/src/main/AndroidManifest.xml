@@ -9,7 +9,7 @@
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="Quick Band Lock"
+        android:label="Access Band Lock"
         android:theme="@android:style/Theme.DeviceDefault.DayNight">
 
         <activity
@@ -57,7 +57,7 @@
         <receiver
             android:name=".PresetWidgetProvider"
             android:exported="true"
-            android:label="Quick Band Lock">
+            android:label="Access Band Lock">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.example.quickbandlock.ACTION_APPLY_PRESET" />
@@ -70,7 +70,7 @@
         <receiver
             android:name=".CycleWidgetProvider"
             android:exported="true"
-            android:label="Quick Band Cycle">
+            android:label="Access Band Cycle">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.example.quickbandlock.ACTION_CYCLE_PRESET" />

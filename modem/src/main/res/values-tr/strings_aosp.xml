@@ -23,7 +23,7 @@
 
     <string name="aosp_ims_kept">Android önceki ayarı korudu. Bu SIM\'in operatör ayarları söz konusu değişikliğe izin vermiyor olabilir.</string>
 
-    <string name="aosp_no_subscription">Android\'de bu SIM için etkin bir abonelik bulunmuyor. Bu nedenle kilit gönderilemiyor. SIM kartın takılı ve etkin olduğunu, ayrıca Quick Band Lock uygulamasına Telefon izni verildiğini kontrol edin.</string>
+    <string name="aosp_no_subscription">Android\'de bu SIM için etkin bir abonelik bulunmuyor. Bu nedenle kilit gönderilemiyor. SIM kartın takılı ve etkin olduğunu, ayrıca Access Band Lock uygulamasına Telefon izni verildiğini kontrol edin.</string>
     <string name="aosp_channels_rejected">Android\'in radyo hizmeti kanal kilidini reddetti.</string>
     <string name="aosp_channels_rejected_fewer">Android\'in radyo hizmeti kanal kilidini reddetti. Bu telefonda %1$d veya daha az bant seçmek işe yarayabilir.</string>
     <string name="aosp_channels_rejected_split">Android\'in radyo hizmeti, bantlar %1$d bantlık gruplara bölündüğünde de kanal kilidini reddetti. Bu telefonda %1$d veya daha az bant seçmek işe yarayabilir.</string>

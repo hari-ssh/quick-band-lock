@@ -14,7 +14,6 @@ import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import kotlinx.coroutines.CoroutineScope
@@ -44,84 +43,84 @@ class MainActivity : Activity() {
     }
 
     private fun buildUi() {
-        val scroll = ScrollView(this).apply {
-            setBackgroundColor(Color.parseColor("#11131A"))
-        }
+        val scroll = UiStyle.darkScroll(this)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(20), dp(16), dp(32))
         }
 
+        // Top header bar (clearly padded below status bar & camera cutout)
         val headerRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, dp(10))
         }
         val title = TextView(this).apply {
-            text = "Quick Band Lock"
-            textSize = 24f
+            text = "Access Band Lock"
+            textSize = 23f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
+            setTextColor(Color.parseColor(UiStyle.TEXT_PRIMARY))
         }
-        headerRow.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        headerRow.addView(Button(this).apply {
-            text = "Settings"
-            textSize = 12f
-            setOnClickListener {
-                startActivity(Intent(this@MainActivity, SettingsActivity::class.java))
-            }
+        headerRow.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            marginEnd = dp(10)
         })
+        headerRow.addView(
+            UiStyle.styledButton(this, "Settings", compact = true) {
+                startActivity(Intent(this@MainActivity, SettingsActivity::class.java))
+            },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT),
+        )
         root.addView(headerRow)
 
+        // Status banner card
         statusView = TextView(this).apply {
             textSize = 13f
-            setTextColor(Color.parseColor("#B0B8C8"))
-            setPadding(0, dp(6), 0, dp(14))
+            setLineSpacing(dp(2).toFloat(), 1.1f)
+            setTextColor(Color.parseColor(UiStyle.TEXT_SECONDARY))
+            background = UiStyle.cardDrawable(this@MainActivity, active = false)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
         }
-        root.addView(statusView)
+        root.addView(statusView, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).apply { bottomMargin = dp(14) })
 
+        // Primary actions row 1: + New Preset | Re-fetch Bands
         val btnRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, 0, 0, dp(16))
         }
-
-        val newBtn = Button(this).apply {
-            text = "+ New Preset"
-            setOnClickListener {
-                if (!PresetStore.hasSupportedBands(this@MainActivity)) {
-                    Toast.makeText(this@MainActivity, "Wait for supported bands to load first", Toast.LENGTH_SHORT).show()
-                    fetchBands()
-                } else {
-                    startActivity(Intent(this@MainActivity, PresetEditorActivity::class.java))
-                }
+        val newBtn = UiStyle.styledButton(this, "+ New Preset", primary = true) {
+            if (!PresetStore.hasSupportedBands(this@MainActivity)) {
+                Toast.makeText(this@MainActivity, "Wait for supported bands to load first", Toast.LENGTH_SHORT).show()
+                fetchBands()
+            } else {
+                startActivity(Intent(this@MainActivity, PresetEditorActivity::class.java))
             }
         }
         btnRow.addView(newBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
             marginEnd = dp(8)
         })
 
-        refetchBtn = Button(this).apply {
-            text = "Re-fetch Bands"
-            setOnClickListener { fetchBands() }
+        refetchBtn = UiStyle.styledButton(this, "Re-fetch Bands") {
+            fetchBands()
         }
         btnRow.addView(refetchBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        root.addView(btnRow)
+        root.addView(btnRow, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).apply { bottomMargin = dp(8) })
 
+        // Secondary actions row 2: ⇄ Cycle Widget | Test Band
         val actionRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, 0, 0, dp(12))
         }
-
-        val cycleWidgetBtn = Button(this).apply {
-            text = "⇄ Cycle Widget"
-            setOnClickListener {
-                val count = PresetStore.loadCyclePresets(this@MainActivity).size
-                if (count == 0) {
-                    Toast.makeText(this@MainActivity, "Tap \"Cycle\" on 2+ presets below first to add them to the rotation", Toast.LENGTH_LONG).show()
-                    return@setOnClickListener
-                }
+        val cycleWidgetBtn = UiStyle.styledButton(this, "⇄ Cycle Widget") {
+            val count = PresetStore.loadCyclePresets(this@MainActivity).size
+            if (count == 0) {
+                Toast.makeText(this@MainActivity, "Tap \"Cycle\" on 2+ presets below first to add them to rotation", Toast.LENGTH_LONG).show()
+            } else {
                 val ok = CycleWidgetProvider.requestPinWidget(this@MainActivity)
                 if (!ok) {
-                    Toast.makeText(this@MainActivity, "Add manually: long-press home screen → Widgets → Quick Band Cycle", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@MainActivity, "Add manually: long-press home screen → Widgets → Access Band Cycle", Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -129,19 +128,21 @@ class MainActivity : Activity() {
             marginEnd = dp(8)
         })
 
-        val testBandBtn = Button(this).apply {
-            text = "Test Band"
-            setOnClickListener { testCurrentBand() }
+        val testBandBtn = UiStyle.styledButton(this, "Test Band") {
+            testCurrentBand()
         }
         actionRow.addView(testBandBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        root.addView(actionRow)
+        root.addView(actionRow, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).apply { bottomMargin = dp(18) })
 
         val header = TextView(this).apply {
             text = "Saved Presets"
             textSize = 16f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            setPadding(0, dp(4), 0, dp(8))
+            setTextColor(Color.parseColor(UiStyle.TEXT_PRIMARY))
+            setPadding(dp(2), 0, 0, dp(10))
         }
         root.addView(header)
 
@@ -151,15 +152,17 @@ class MainActivity : Activity() {
         root.addView(presetListContainer)
 
         val hint = TextView(this).apply {
-            text = "Tip: Tap \"+ Widget\" on any preset, or long-press your home screen → Widgets → Quick Band Lock."
+            text = "Tip: Open Quick Settings → Edit → drag \"Band Lock\" into active tiles. Tap it to cycle presets; press and hold to open this app."
             textSize = 12f
-            setTextColor(Color.parseColor("#8A94A8"))
-            setPadding(0, dp(18), 0, 0)
+            setLineSpacing(dp(2).toFloat(), 1.15f)
+            setTextColor(Color.parseColor(UiStyle.TEXT_MUTED))
+            setPadding(dp(2), dp(14), dp(2), 0)
         }
         root.addView(hint)
 
         scroll.addView(root)
         setContentView(scroll)
+        UiStyle.applyEdgeToEdge(this, scroll, root)
     }
 
     private fun ensurePermissionsAndLoad() {
@@ -196,7 +199,7 @@ class MainActivity : Activity() {
         PresetStore.markRestorePrompted(this)
         AlertDialog.Builder(this)
             .setTitle("Restore from a backup?")
-            .setMessage("If you saved a Quick Band Lock backup file before, you can restore your presets and Quick Cycle list now.")
+            .setMessage("If you saved an Access Band Lock backup file before, you can restore your presets and Quick Cycle list now.")
             .setPositiveButton("Restore Backup") { _, _ ->
                 val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
@@ -269,7 +272,8 @@ class MainActivity : Activity() {
         val counts = PresetStore.ALL_GROUPS
             .mapNotNull { meta -> map[meta.key]?.size?.let { "${meta.title}: $it" } }
             .joinToString(" · ")
-        statusView.text = "Ready ($backend) · ${counts.ifEmpty { "No bands loaded yet" }}"
+        val live = PresetStore.loadLastLiveBand(this)?.let { "\nLive band: $it" } ?: ""
+        statusView.text = "Ready ($backend) · ${counts.ifEmpty { "No bands loaded yet" }}$live"
     }
 
     private fun renderPresets() {
@@ -278,8 +282,8 @@ class MainActivity : Activity() {
         if (presets.isEmpty()) {
             val empty = TextView(this).apply {
                 text = "No presets yet. Tap \"+ New Preset\" to create one."
-                setTextColor(Color.parseColor("#8A94A8"))
-                setPadding(0, dp(8), 0, dp(8))
+                setTextColor(Color.parseColor(UiStyle.TEXT_MUTED))
+                setPadding(dp(4), dp(8), dp(4), dp(8))
             }
             presetListContainer.addView(empty)
             return
@@ -289,8 +293,8 @@ class MainActivity : Activity() {
             val isActive = PresetStore.getActivePreset(this, preset.sim) == preset.id
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setBackgroundColor(Color.parseColor(if (isActive) "#19382A" else "#1B202C"))
-                setPadding(dp(12), dp(12), dp(12), dp(12))
+                background = UiStyle.cardDrawable(this@MainActivity, active = isActive)
+                setPadding(dp(14), dp(14), dp(14), dp(14))
             }
 
             val titleRow = LinearLayout(this).apply {
@@ -298,77 +302,91 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER_VERTICAL
             }
             val nameView = TextView(this).apply {
-                text = if (isActive) "${preset.name}  [ACTIVE]" else preset.name
-                textSize = 15f
+                text = if (isActive) "${preset.name}  •  ACTIVE" else preset.name
+                textSize = 15.5f
                 setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.WHITE)
+                setTextColor(Color.parseColor(if (isActive) "#6EE7B7" else UiStyle.TEXT_PRIMARY))
             }
-            titleRow.addView(nameView, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            titleRow.addView(nameView, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = dp(8)
+            })
             val badge = TextView(this).apply {
                 text = preset.label
                 textSize = 11f
-                setTextColor(Color.parseColor("#A7F3D0"))
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.parseColor(if (isActive) "#A7F3D0" else "#CBD5E1"))
+                background = UiStyle.badgeDrawable(this@MainActivity, active = isActive)
+                setPadding(dp(8), dp(4), dp(8), dp(4))
             }
             titleRow.addView(badge)
             card.addView(titleRow)
 
             val sub = TextView(this).apply {
                 text = preset.summary()
-                textSize = 12f
-                setTextColor(Color.parseColor("#B0B8C8"))
-                setPadding(0, dp(4), 0, dp(8))
+                textSize = 12.5f
+                setTextColor(Color.parseColor(UiStyle.TEXT_SECONDARY))
+                setPadding(0, dp(6), 0, dp(12))
             }
             card.addView(sub)
 
-            val actions = LinearLayout(this).apply {
+            // Button row 1: Apply | ⇄ Cycle toggle (spacious, easy tap targets)
+            val row1 = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
             }
-
-            actions.addView(Button(this).apply {
-                text = "Apply"
-                textSize = 12f
-                setOnClickListener { applyNow(preset) }
-            })
-
-            actions.addView(Button(this).apply {
-                text = "+ Widget"
-                textSize = 12f
-                setOnClickListener {
-                    val ok = PresetWidgetProvider.requestPinWidget(this@MainActivity, preset)
-                    if (!ok) {
-                        Toast.makeText(this@MainActivity, "Add manually: long-press home screen → Widgets → Quick Band Lock", Toast.LENGTH_LONG).show()
-                    }
-                }
-            })
-
-            actions.addView(Button(this).apply {
-                text = if (preset.inCycle) "⇄ On" else "Cycle"
-                textSize = 11f
-                setTextColor(Color.parseColor(if (preset.inCycle) "#34D399" else "#E5E7EB"))
-                setOnClickListener {
+            row1.addView(
+                UiStyle.styledButton(this, "Apply", primary = !isActive, active = isActive, compact = true) {
+                    applyNow(preset)
+                },
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.3f).apply {
+                    marginEnd = dp(8)
+                },
+            )
+            row1.addView(
+                UiStyle.styledButton(
+                    this,
+                    if (preset.inCycle) "⇄ In Cycle" else "⇄ Add to Cycle",
+                    active = preset.inCycle,
+                    compact = true,
+                ) {
                     val nowInCycle = PresetStore.toggleInCycle(this@MainActivity, preset.id)
                     CycleWidgetProvider.updateAllWidgets(this@MainActivity)
                     BandCycleTileService.requestTileRefresh(this@MainActivity)
                     renderPresets()
                     val msg = if (nowInCycle) "Added ${preset.name} to Quick Cycle" else "Removed ${preset.name} from Quick Cycle"
                     Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
-                }
-            })
+                },
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+            )
+            card.addView(row1)
 
+            // Button row 2: Pin Widget | Edit | Delete (never cramped on 20:9 screens!)
+            val row2 = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+            }
+            row2.addView(
+                UiStyle.styledButton(this, "+ Widget", compact = true) {
+                    val ok = PresetWidgetProvider.requestPinWidget(this@MainActivity, preset)
+                    if (!ok) {
+                        Toast.makeText(this@MainActivity, "Add manually: long-press home screen → Widgets → Access Band Lock", Toast.LENGTH_LONG).show()
+                    }
+                },
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    if (!preset.isUnlockAll) marginEnd = dp(8)
+                },
+            )
             if (!preset.isUnlockAll) {
-                actions.addView(Button(this).apply {
-                    text = "Edit"
-                    textSize = 12f
-                    setOnClickListener {
+                row2.addView(
+                    UiStyle.styledButton(this, "Edit", compact = true) {
                         startActivity(Intent(this@MainActivity, PresetEditorActivity::class.java).apply {
                             putExtra("preset_id", preset.id)
                         })
-                    }
-                })
-                actions.addView(Button(this).apply {
-                    text = "Del"
-                    textSize = 12f
-                    setOnClickListener {
+                    },
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        marginEnd = dp(8)
+                    },
+                )
+                row2.addView(
+                    UiStyle.styledButton(this, "Delete", danger = true, compact = true) {
                         AlertDialog.Builder(this@MainActivity)
                             .setTitle("Delete ${preset.name}?")
                             .setPositiveButton("Delete") { _, _ ->
@@ -380,22 +398,26 @@ class MainActivity : Activity() {
                             }
                             .setNegativeButton("Cancel", null)
                             .show()
-                    }
-                })
+                    },
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+                )
             }
+            card.addView(row2, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(8) })
 
-            card.addView(actions)
             presetListContainer.addView(card, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
+                ViewGroup.LayoutParams.WRAP_CONTENT,
             ).apply {
-                bottomMargin = dp(10)
+                bottomMargin = dp(12)
             })
         }
     }
 
     private fun applyNow(preset: BandPreset) {
-        statusView.text = "Applying ${preset.name}..."
+        statusView.text = "Clearing old locks & applying ${preset.name}..."
         uiScope.launch {
             val result = withContext(Dispatchers.IO) {
                 ModemRunner.applyPreset(this@MainActivity, preset)
@@ -439,5 +461,5 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+    private fun dp(value: Int): Int = UiStyle.dp(this, value)
 }

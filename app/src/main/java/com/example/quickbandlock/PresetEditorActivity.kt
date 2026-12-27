@@ -54,20 +54,17 @@ class PresetEditorActivity : Activity() {
     }
 
     private fun buildUi(existing: BandPreset?) {
-        val scroll = ScrollView(this).apply {
-            setBackgroundColor(Color.parseColor("#11131A"))
-        }
+        val scroll = UiStyle.darkScroll(this)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(20), dp(16), dp(32))
         }
 
         root.addView(TextView(this).apply {
             text = if (existing == null) "New Preset" else "Edit Preset"
-            textSize = 22f
+            textSize = 23f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            setPadding(0, 0, 0, dp(12))
+            setTextColor(Color.parseColor(UiStyle.TEXT_PRIMARY))
+            setPadding(0, 0, 0, dp(14))
         })
 
         nameInput = EditText(this).apply {
@@ -160,26 +157,25 @@ class PresetEditorActivity : Activity() {
         }
         root.addView(cycleBox)
 
-        val saveBtn = Button(this).apply {
-            text = "Save Preset"
-            setOnClickListener { savePreset(pinAfter = false) }
+        val saveBtn = UiStyle.styledButton(this, "Save Preset", primary = true) {
+            savePreset(pinAfter = false)
         }
-        val saveAndPinBtn = Button(this).apply {
-            text = "Save & Add to Home Screen"
-            setOnClickListener { savePreset(pinAfter = true) }
+        val saveAndPinBtn = UiStyle.styledButton(this, "Save & Add to Home Screen") {
+            savePreset(pinAfter = true)
         }
         root.addView(saveBtn, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(16) })
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).apply { topMargin = dp(18) })
 
         root.addView(saveAndPinBtn, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(8) })
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).apply { topMargin = dp(10) })
 
         scroll.addView(root)
         setContentView(scroll)
+        UiStyle.applyEdgeToEdge(this, scroll, root)
 
         rebuildBandSection()
     }
@@ -210,8 +206,8 @@ class PresetEditorActivity : Activity() {
 
             val groupCard = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setBackgroundColor(Color.parseColor("#1B202C"))
-                setPadding(dp(12), dp(10), dp(12), dp(10))
+                background = UiStyle.cardDrawable(this@PresetEditorActivity)
+                setPadding(dp(14), dp(12), dp(14), dp(12))
             }
 
             val headerRow = LinearLayout(this).apply {
@@ -219,20 +215,17 @@ class PresetEditorActivity : Activity() {
             }
             headerRow.addView(TextView(this).apply {
                 text = "${meta.title} — ${bands.size} supported"
-                textSize = 14f
+                textSize = 14.5f
                 setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.WHITE)
-            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                setTextColor(Color.parseColor(UiStyle.TEXT_PRIMARY))
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = dp(8)
+            })
 
-            val clearBtn = Button(this).apply {
-                text = "Clear"
-                textSize = 11f
-                setOnClickListener {
-                    selectedBands[meta.key]?.clear()
-                    rebuildBandSection()
-                }
-            }
-            headerRow.addView(clearBtn)
+            headerRow.addView(UiStyle.styledButton(this, "Clear", compact = true) {
+                selectedBands[meta.key]?.clear()
+                rebuildBandSection()
+            })
             groupCard.addView(headerRow)
 
             if (bands.isEmpty()) {

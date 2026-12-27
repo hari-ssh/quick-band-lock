@@ -65,8 +65,8 @@
     <string name="modem_note_radio_restarted">Değişikliğin uygulanması için radyo birimi yeniden başlatıldı.</string>
     <string name="modem_note_radio_restart_failed">Radyo birimi yeniden başlatılamadı. %1$s Değişikliği uygulamak için uçak modunu açıp kapatın.</string>
     <string name="modem_note_old_nr_bands">Telefon hâlâ eski 5G bantlarında kalıyorsa bunun yerine 5G\'yi en fazla %1$d adet olmak üzere ihtiyacınız olan bantlara kilitleyin. Bu işlem eski kilidin yerini alır.</string>
-    <string name="modem_note_kept_lock_refused">Bu telefon kilit kaldırma işleminden sonra eski kilidi korudu ve Quick Band Lock\'un denediği tüm bantları içeren listeleri reddetti.</string>
-    <string name="modem_note_kept_lock_renamed">Bu telefon kilit kaldırma işleminden sonra eski kilidi korudu. Bu nedenle Quick Band Lock tüm bantları yeniden tanımladı.</string>
+    <string name="modem_note_kept_lock_refused">Bu telefon kilit kaldırma işleminden sonra eski kilidi korudu ve Access Band Lock\'un denediği tüm bantları içeren listeleri reddetti.</string>
+    <string name="modem_note_kept_lock_renamed">Bu telefon kilit kaldırma işleminden sonra eski kilidi korudu. Bu nedenle Access Band Lock tüm bantları yeniden tanımladı.</string>
     <string name="modem_note_nr_bands_limit">Aynı anda yalnızca %1$d adet 5G bandı kabul ediyor. Şu anda etkin olanlar: %2$s.</string>
     <string name="modem_note_legacy_back">2G ve 3G yeniden etkinleştirildi.</string>
     <string name="modem_note_qc_lte_off">Bu modem LTE hücre kilidini yalnızca radyo birimi kapalıyken değiştirebiliyor. Bu nedenle uçak modu kısa süreliğine etkinleştirildi.</string>
@@ -85,22 +85,22 @@
     <string name="modem_pick_band">En az bir bant seçin.</string>
     <string name="modem_last_network">En az bir şebeke açık kalmalıdır.</string>
     <string name="modem_nr_list_too_long">Bu telefon tek bir kilitlemede en fazla %1$d adet 5G bandı kabul ediyor. Bu nedenle %1$d veya daha az bant seçin.</string>
-    <string name="modem_note_needs_channels">Bu telefon, seçilen bantlarla birlikte görünür frekanslara da ihtiyaç duyuyor. Bu nedenle Quick Band Lock bunları kilide ekledi.</string>
-    <string name="modem_note_bands_left_out">Bu telefonun RIL\'i %1$s içeren kilidi reddetti. Bu nedenle Quick Band Lock seçilen diğer bantları kilitledi.</string>
+    <string name="modem_note_needs_channels">Bu telefon, seçilen bantlarla birlikte görünür frekanslara da ihtiyaç duyuyor. Bu nedenle Access Band Lock bunları kilide ekledi.</string>
+    <string name="modem_note_bands_left_out">Bu telefonun RIL\'i %1$s içeren kilidi reddetti. Bu nedenle Access Band Lock seçilen diğer bantları kilitledi.</string>
     <string name="modem_no_gsm_1800">Bu telefonun RIL\'i GSM 1800\'ü tanımlayamıyor. Bu nedenle 2G yalnızca 1800\'e kilitlenemez.</string>
     <string name="modem_note_gsm_1800_left_out">Bu telefonun RIL\'i GSM 1800\'ü tanımlayamıyor. Bu nedenle bu bant 2G kilidine eklenmedi.</string>
     <string name="modem_note_gsm_1800_off">Bu telefonun RIL\'i GSM 1800\'ü tanımlayamıyor. Bu nedenle herhangi bir kilit etkin olduğu sürece bu bant kapalı kalır. Bandı yeniden açmak için Tüm kilitleri kaldır seçeneğini deneyin.</string>
     <string name="modem_note_gsm_1800_off_needs_root">GSM 1800 artık kapalı: Bu telefonun RIL\'i bu bandı tanımlayamıyor ve kilit kaldırma işlemi bandı geri getirmiyor. Root erişimi varsa Qualcomm QMI arka ucundaki Tüm kilitleri kaldır seçeneği bandı yeniden açar.</string>
     <string name="modem_note_gsm_1800_still_off">GSM 1800 hâlâ kapalı: Bu telefonun RIL\'i bu bandı tanımlayamıyor. Root erişimi varsa Qualcomm QMI arka ucundaki Tüm kilitleri kaldır seçeneği bandı yeniden açar.</string>
-    <string name="modem_note_fell_back">Bu telefon yalnızca bant kilidi uygulandığında 2G veya 3G\'ye geri döndü. Bu nedenle kilit, görünür frekanslar eklenerek yeniden uygulandı. Quick Band Lock bundan sonra bu telefonda aynı yöntemi kullanacak.</string>
+    <string name="modem_note_fell_back">Bu telefon yalnızca bant kilidi uygulandığında 2G veya 3G\'ye geri döndü. Bu nedenle kilit, görünür frekanslar eklenerek yeniden uygulandı. Access Band Lock bundan sonra bu telefonda aynı yöntemi kullanacak.</string>
     <string name="modem_note_band_lock_ignored">Android %1$s kilidini kabul etti ancak telefon hâlâ %2$s üzerinde. Bu modem, bu yöntemle gönderilen bant kilitlerini uygulamıyor gibi görünüyor.</string>
     <string name="modem_note_samsung_menu_hint">Bunun yerine Bantlar ekranındaki Samsung\'un kendi bant menüsü işe yarayabilir.</string>
     <string name="modem_needs_visible_cell">Bu telefonun seçilen %1$s bantlarını kilitleyebilmesi için bu bantlarda görünür bir hücreye ihtiyacı var. Hücre listesini yenileyip tekrar deneyin.</string>
-    <string name="modem_blind_lock_reverted">Telefon seçilen bantlarda hücre bulamadı. Bu nedenle Quick Band Lock önceki bantlara geri döndü.</string>
-    <string name="modem_blind_lock_restore_failed">Telefon seçilen bantlarda hücre bulamadı ve Quick Band Lock önceki bantlara geri dönemedi. Şebeke bağlantısını yeniden sağlamak için Tüm kilitleri kaldır seçeneğini kullanın.</string>
+    <string name="modem_blind_lock_reverted">Telefon seçilen bantlarda hücre bulamadı. Bu nedenle Access Band Lock önceki bantlara geri döndü.</string>
+    <string name="modem_blind_lock_restore_failed">Telefon seçilen bantlarda hücre bulamadı ve Access Band Lock önceki bantlara geri dönemedi. Şebeke bağlantısını yeniden sağlamak için Tüm kilitleri kaldır seçeneğini kullanın.</string>
     <string name="modem_blind_lock_searching">Seçilen %1$s bantlarında görünür bir hücre yok. Bu nedenle telefonun hücre araması gerekiyor. Bu işlem bir veya iki dakika sürebilir.</string>
 
-    <string name="modem_note_set_by_at">Android işlemi reddetti. Bu nedenle Quick Band Lock ayarı doğrudan modeme uyguladı. Telefon yeniden başlatılana kadar geçerlidir.</string>
+    <string name="modem_note_set_by_at">Android işlemi reddetti. Bu nedenle Access Band Lock ayarı doğrudan modeme uyguladı. Telefon yeniden başlatılana kadar geçerlidir.</string>
     <string name="modem_note_mode_airplane">Bu modem modları yalnızca radyo birimi kapalıyken değiştirebiliyor. Bu nedenle uçak modu kısa süreliğine etkinleştirildi.</string>
     <string name="modem_note_mode_reapplied">SIM %1$d eski şebekesinde kaldı. Bu nedenle mod, uçak modu kısa süreliğine etkinleştirilerek yeniden ayarlandı.</string>
     <string name="modem_note_mode_stayed">SIM %1$d eski şebekesinde kaldı. Uçak modunu açıp kapatmak modun uygulanmasını sağlayabilir.</string>
@@ -139,6 +139,6 @@
     <string name="modem_helper_no_answer">%1$s zamanında yanıt vermedi.</string>
     <string name="modem_root_start_failed">Root erişimi reddedildi veya root yardımcısı başlatılamadı.</string>
     <string name="modem_root_timed_out">Root erişimi zamanında verilmedi. Root yöneticinizi kontrol edip tekrar deneyin.</string>
-    <string name="modem_no_su">su komutu bulunamadı. Quick Band Lock için root erişimi gerekir (Magisk, KernelSU veya APatch).</string>
+    <string name="modem_no_su">su komutu bulunamadı. Access Band Lock için root erişimi gerekir (Magisk, KernelSU veya APatch).</string>
     <string name="modem_root_wrong_uid">Root yardımcısı root olarak çalışmıyor (uid %1$d).</string>
 </resources>

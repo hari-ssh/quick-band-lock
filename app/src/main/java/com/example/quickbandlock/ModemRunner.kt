@@ -175,10 +175,15 @@ object ModemRunner {
             runCatching {
                 val ctrl = ensureConnected(context, sim = preset.sim)
 
+                // Always clear previous band locks first so stale bands never remain active.
+                // Safe settling delays prevent hammering the modem firmware (QMI / RIL).
+                ctrl.unlockEverything(exclusive = false)
+                runCatching { ctrl.setNrMode(NrMode.BOTH) }
+                delay(800L)
+
                 if (preset.isUnlockAll) {
-                    ctrl.unlockEverything(exclusive = false)
-                    runCatching { ctrl.setNrMode(NrMode.BOTH) }
                     ctrl.setNetMode(NetMode.AUTO)
+                    delay(500L)
                     ctrl.refreshNow()
                     val report = buildBandReport(context, ctrl)
                     PresetStore.setActivePreset(context, preset.sim, preset.id)
@@ -205,21 +210,27 @@ object ModemRunner {
                         ctrl.setNetworkMask(mask)
                     }
                 }
+                delay(500L)
 
                 // If user checked ONLY 5G and narrowed only SA or only NSA, hint the modem's NR mode too
                 if (preset.rats == setOf("5G")) {
                     val hasSaBands = !preset.bands["NR_SA"].isNullOrEmpty()
                     val hasNsaBands = !preset.bands["NR_NSA"].isNullOrEmpty()
                     when {
-                        hasSaBands && !hasNsaBands -> runCatching { ctrl.setNrMode(NrMode.SA) }
-                        hasNsaBands && !hasSaBands -> runCatching { ctrl.setNrMode(NrMode.NSA) }
+                        hasSaBands && !hasNsaBands -> {
+                            runCatching { ctrl.setNrMode(NrMode.SA) }
+                            delay(300L)
+                        }
+                        hasNsaBands && !hasSaBands -> {
+                            runCatching { ctrl.setNrMode(NrMode.NSA) }
+                            delay(300L)
+                        }
                     }
                 }
 
                 // 2. Apply band locks dynamically for every group reported by the modem
                 //    (handles both unified NR and split NR_SA / NR_NSA groups)
                 val lockTogether = mutableMapOf<Group, Collection<Int>>()
-                val groupsToUnlock = mutableListOf<Group>()
                 val keepOn = mutableListOf<Group>()
 
                 for (state in ctrl.state.value.groups) {
@@ -230,14 +241,7 @@ object ModemRunner {
                     val selected = preset.bands[state.group.name].orEmpty().distinct().sorted()
                     if (selected.isNotEmpty() && !selected.containsAll(state.supported)) {
                         lockTogether[state.group] = selected
-                    } else {
-                        groupsToUnlock.add(state.group)
                     }
-                }
-
-                // Unlock enabled groups where the user wants all supported bands
-                for (group in groupsToUnlock) {
-                    ctrl.unlockBands(group, exclusive = false)
                 }
 
                 // Lock narrowed groups together when supported by the backend, else one by one
@@ -251,6 +255,7 @@ object ModemRunner {
                     }
                 }
 
+                delay(400L)
                 ctrl.refreshNow()
                 val report = buildBandReport(context, ctrl)
                 PresetStore.setActivePreset(context, preset.sim, preset.id)
