@@ -185,17 +185,18 @@ class PresetEditorActivity : Activity() {
 
     private fun rebuildBandSection() {
         bandsContainer.removeAllViews()
-        val ratToGroup = listOf(
-            Triple("5G", "NR", "n"),
-            Triple("4G", "LTE", "B"),
-            Triple("3G", "WCDMA", "B"),
-            Triple("2G", "GSM", "G"),
-        )
 
         var shownAny = false
-        for ((rat, key, prefix) in ratToGroup) {
-            if (ratBoxes[rat]?.isChecked != true) continue
-            val bands = supportedBands[key].orEmpty()
+        for (meta in PresetStore.ALL_GROUPS) {
+            if (ratBoxes[meta.rat]?.isChecked != true) continue
+            val bands = supportedBands[meta.key].orEmpty()
+            // Skip NR sub-variants that aren't reported by this phone's modem
+            if (meta.rat == "5G" && bands.isEmpty() && PresetStore.ALL_GROUPS.any {
+                    it.rat == "5G" && supportedBands[it.key].orEmpty().isNotEmpty()
+                }
+            ) {
+                continue
+            }
             shownAny = true
 
             val groupCard = LinearLayout(this).apply {
@@ -208,7 +209,7 @@ class PresetEditorActivity : Activity() {
                 orientation = LinearLayout.HORIZONTAL
             }
             headerRow.addView(TextView(this).apply {
-                text = "$rat ($key) — ${bands.size} supported"
+                text = "${meta.title} — ${bands.size} supported"
                 textSize = 14f
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(Color.WHITE)
@@ -218,7 +219,7 @@ class PresetEditorActivity : Activity() {
                 text = "Clear"
                 textSize = 11f
                 setOnClickListener {
-                    selectedBands[key]?.clear()
+                    selectedBands[meta.key]?.clear()
                     rebuildBandSection()
                 }
             }
@@ -227,12 +228,12 @@ class PresetEditorActivity : Activity() {
 
             if (bands.isEmpty()) {
                 groupCard.addView(TextView(this).apply {
-                    text = "No supported bands reported by modem."
+                    text = "No supported bands reported by your phone for ${meta.title}."
                     textSize = 12f
                     setTextColor(Color.parseColor("#8A94A8"))
                 })
             } else {
-                val chosen = selectedBands.getOrPut(key) { mutableSetOf() }
+                val chosen = selectedBands.getOrPut(meta.key) { mutableSetOf() }
                 // Render checkboxes in tidy 3-column rows
                 val chunked = bands.chunked(3)
                 for (rowBands in chunked) {
@@ -241,7 +242,7 @@ class PresetEditorActivity : Activity() {
                     }
                     for (band in rowBands) {
                         val cb = CheckBox(this).apply {
-                            text = "$prefix$band"
+                            text = "${meta.prefix}$band"
                             setTextColor(Color.WHITE)
                             textSize = 13f
                             isChecked = band in chosen
@@ -266,7 +267,7 @@ class PresetEditorActivity : Activity() {
 
         if (!shownAny) {
             bandsContainer.addView(TextView(this).apply {
-                text = "Check at least one RAT (2G, 3G, 4G, or 5G) above to see supported bands."
+                text = "Select at least one network type (2G, 3G, 4G, or 5G) above to see supported bands."
                 setTextColor(Color.parseColor("#F59E0B"))
                 textSize = 13f
             })
@@ -276,7 +277,7 @@ class PresetEditorActivity : Activity() {
     private fun savePreset(pinAfter: Boolean) {
         val rats = ratBoxes.filterValues { it.isChecked }.keys
         if (rats.isEmpty()) {
-            Toast.makeText(this, "Select at least one RAT (2G/3G/4G/5G)", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Select at least one network type (2G, 3G, 4G, or 5G)", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -287,12 +288,11 @@ class PresetEditorActivity : Activity() {
             name.take(6).uppercase()
         }
 
-        val ratKeyMap = mapOf("2G" to "GSM", "3G" to "WCDMA", "4G" to "LTE", "5G" to "NR")
         val filteredBands = mutableMapOf<String, List<Int>>()
-        for (rat in rats) {
-            val key = ratKeyMap[rat] ?: continue
-            val chosen = selectedBands[key].orEmpty().sorted()
-            if (chosen.isNotEmpty()) filteredBands[key] = chosen
+        for (meta in PresetStore.ALL_GROUPS) {
+            if (meta.rat !in rats) continue
+            val chosen = selectedBands[meta.key].orEmpty().sorted()
+            if (chosen.isNotEmpty()) filteredBands[meta.key] = chosen
         }
 
         val preset = BandPreset(

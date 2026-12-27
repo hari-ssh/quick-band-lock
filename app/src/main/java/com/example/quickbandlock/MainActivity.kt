@@ -176,11 +176,11 @@ class MainActivity : Activity() {
 
     private fun updateStatusFromCache() {
         val map = PresetStore.loadSupportedBands(this)
-        val backend = PresetStore.loadBackendName(this) ?: "Modem"
-        val counts = listOf("5G" to "NR", "4G" to "LTE", "3G" to "WCDMA", "2G" to "GSM")
-            .mapNotNull { (label, key) -> map[key]?.size?.let { "$label: $it" } }
+        val backend = PresetStore.loadBackendName(this)?.lowercase()?.replaceFirstChar { it.uppercase() } ?: "Modem"
+        val counts = PresetStore.ALL_GROUPS
+            .mapNotNull { meta -> map[meta.key]?.size?.let { "${meta.title}: $it" } }
             .joinToString(" · ")
-        statusView.text = "Engine: $backend · Cached bands: ${counts.ifEmpty { "none" }}"
+        statusView.text = "Ready ($backend) · ${counts.ifEmpty { "No bands loaded yet" }}"
     }
 
     private fun renderPresets() {

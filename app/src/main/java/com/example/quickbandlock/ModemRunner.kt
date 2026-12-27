@@ -74,16 +74,22 @@ object ModemRunner {
         return ctrl
     }
 
+    private fun groupToRat(group: Group): String? = when (group) {
+        Group.GSM -> "2G"
+        Group.WCDMA -> "3G"
+        Group.LTE -> "4G"
+        Group.NR, Group.NR_SA, Group.NR_NSA -> "5G"
+        else -> null
+    }
+
     suspend fun fetchSupportedBands(context: Context): Result<Map<String, List<Int>>> =
         mutex.withLock {
             runCatching {
                 val ctrl = ensureConnected(context)
                 val map = linkedMapOf<Group, List<Int>>()
                 for (groupState in ctrl.state.value.groups) {
-                    if (groupState.group in listOf(Group.NR, Group.LTE, Group.WCDMA, Group.GSM)) {
-                        if (groupState.supported.isNotEmpty()) {
-                            map[groupState.group] = groupState.supported.distinct().sorted()
-                        }
+                    if (groupToRat(groupState.group) != null && groupState.supported.isNotEmpty()) {
+                        map[groupState.group] = groupState.supported.distinct().sorted()
                     }
                 }
                 val backendName = ctrl.state.value.backend?.name
@@ -104,9 +110,10 @@ object ModemRunner {
                 if (preset.isUnlockAll) {
                     ctrl.unlockEverything(exclusive = false)
                     ctrl.setNetMode(NetMode.AUTO)
+                    ctrl.refreshNow()
                     PresetStore.setActivePreset(context, preset.sim, preset.id)
                     scheduleIdleShutdown()
-                    return@runCatching "Unlocked"
+                    return@runCatching "All bands unlocked"
                 }
 
                 // 1. Apply RAT mask from checkboxes (2G/3G/4G/5G)
@@ -116,53 +123,49 @@ object ModemRunner {
                 if ("4G" in preset.rats) mask = mask or Masks.G4
                 if ("5G" in preset.rats) mask = mask or Masks.G5
                 if (mask == 0L) {
-                    throw IllegalArgumentException("Select at least one RAT (2G/3G/4G/5G)")
+                    throw IllegalArgumentException("Select at least one network type (2G, 3G, 4G, or 5G)")
                 }
                 ctrl.setNetworkMask(mask)
 
-                // 2. Apply band locks for each enabled group
-                val groupMap = mapOf(
-                    "GSM" to (Group.GSM to "2G"),
-                    "WCDMA" to (Group.WCDMA to "3G"),
-                    "LTE" to (Group.LTE to "4G"),
-                    "NR" to (Group.NR to "5G"),
-                )
-
+                // 2. Apply band locks dynamically for every group reported by the modem
+                //    (handles both unified NR and split NR_SA / NR_NSA groups)
                 val lockTogether = mutableMapOf<Group, Collection<Int>>()
                 val groupsToUnlock = mutableListOf<Group>()
-                val availableGroups = ctrl.state.value.groups.associateBy { it.group }
+                val keepOn = mutableListOf<Group>()
 
-                for ((key, pair) in groupMap) {
-                    val (group, ratLabel) = pair
+                for (state in ctrl.state.value.groups) {
+                    val ratLabel = groupToRat(state.group) ?: continue
                     if (ratLabel !in preset.rats) continue
-                    val state = availableGroups[group] ?: continue
-                    val selected = preset.bands[key].orEmpty().distinct().sorted()
+                    keepOn.add(state.group)
+
+                    val selected = preset.bands[state.group.name].orEmpty().distinct().sorted()
                     if (selected.isNotEmpty() && !selected.containsAll(state.supported)) {
-                        lockTogether[group] = selected
+                        lockTogether[state.group] = selected
                     } else {
-                        groupsToUnlock.add(group)
+                        groupsToUnlock.add(state.group)
                     }
                 }
 
-                // Unlock any enabled group where user wants all bands
+                // Unlock enabled groups where the user wants all supported bands
                 for (group in groupsToUnlock) {
                     ctrl.unlockBands(group, exclusive = false)
                 }
 
-                // Lock restricted groups (together if backend supports it, else one by one)
+                // Lock narrowed groups together when supported by the backend, else one by one
                 if (lockTogether.isNotEmpty()) {
-                    if (ctrl.locksBandsTogether) {
-                        ctrl.lockBands(lockTogether, exclusive = false)
+                    if (ctrl.locksBandsTogether && lockTogether.size > 1) {
+                        ctrl.lockBands(lockTogether, exclusive = false, keepOn = keepOn)
                     } else {
                         for ((group, bands) in lockTogether) {
-                            ctrl.lockBands(group, bands, exclusive = false)
+                            ctrl.lockBands(group, bands, exclusive = false, keepOn = keepOn)
                         }
                     }
                 }
 
+                ctrl.refreshNow()
                 PresetStore.setActivePreset(context, preset.sim, preset.id)
                 scheduleIdleShutdown()
-                "Locked: ${preset.label}"
+                "Applied: ${preset.name}"
             }.onFailure {
                 scheduleIdleShutdown()
             }

@@ -10,19 +10,20 @@ data class BandPreset(
     val id: String,
     val name: String,
     val label: String,
-    val sim: Int, // 1-based (matches bunnylock ModemController)
+    val sim: Int, // 1-based modem SIM slot
     val rats: Set<String>, // subset of {"2G", "3G", "4G", "5G"}
-    val bands: Map<String, List<Int>>, // keys: "GSM", "WCDMA", "LTE", "NR"
+    val bands: Map<String, List<Int>>, // keys: Group.name ("NR", "NR_SA", "NR_NSA", "LTE", "WCDMA", "GSM")
     val isUnlockAll: Boolean = false,
 ) {
     fun summary(): String {
         if (isUnlockAll) return "SIM $sim · Auto / Unlock all bands"
         val ratStr = listOf("2G", "3G", "4G", "5G").filter { it in rats }.joinToString("+").ifEmpty { "Auto" }
         val bandParts = buildList {
-            for ((key, prefix) in listOf("NR" to "n", "LTE" to "B", "WCDMA" to "B", "GSM" to "G")) {
-                val list = bands[key].orEmpty()
+            for (meta in PresetStore.ALL_GROUPS) {
+                val list = bands[meta.key].orEmpty()
                 if (list.isNotEmpty()) {
-                    add(list.joinToString(",") { "$prefix$it" })
+                    val joined = list.joinToString(",") { "${meta.prefix}$it" }
+                    add(if (meta.shortTag.isNotEmpty()) "${meta.shortTag} $joined" else joined)
                 }
             }
         }
@@ -83,10 +84,27 @@ data class BandPreset(
     }
 }
 
+data class BandGroupMeta(
+    val key: String,
+    val rat: String,
+    val title: String,
+    val prefix: String,
+    val shortTag: String = "",
+)
+
 object PresetStore {
+    val ALL_GROUPS = listOf(
+        BandGroupMeta("NR", "5G", "5G NR", "n"),
+        BandGroupMeta("NR_SA", "5G", "5G SA", "n", "SA"),
+        BandGroupMeta("NR_NSA", "5G", "5G NSA", "n", "NSA"),
+        BandGroupMeta("LTE", "4G", "4G LTE", "B"),
+        BandGroupMeta("WCDMA", "3G", "3G WCDMA", "B"),
+        BandGroupMeta("GSM", "2G", "2G GSM", "G"),
+    )
+
     private const val PREFS = "quick_band_lock_prefs"
     private const val KEY_PRESETS = "presets"
-    private const val KEY_SUPPORTED = "supported_bands"
+    private const val KEY_SUPPORTED = "supported_bands_v2"
     private const val KEY_BACKEND_NAME = "last_backend"
     private const val KEY_WIDGET_PREFIX = "widget_"
     private const val KEY_ACTIVE_PREFIX = "active_sim_"
@@ -116,11 +134,11 @@ object PresetStore {
         val result = linkedMapOf<String, List<Int>>()
         runCatching {
             val obj = JSONObject(raw)
-            for (key in listOf("NR", "LTE", "WCDMA", "GSM")) {
-                val arr = obj.optJSONArray(key) ?: continue
+            for (meta in ALL_GROUPS) {
+                val arr = obj.optJSONArray(meta.key) ?: continue
                 val list = mutableListOf<Int>()
                 for (i in 0 until arr.length()) list.add(arr.getInt(i))
-                if (list.isNotEmpty()) result[key] = list.sorted()
+                if (list.isNotEmpty()) result[meta.key] = list.sorted()
             }
         }
         return result

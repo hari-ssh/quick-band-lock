@@ -65,8 +65,8 @@
     <string name="modem_note_radio_restarted">Радиомодуль перезапущен для применения изменения.</string>
     <string name="modem_note_radio_restart_failed">Не удалось перезапустить радиомодуль. %1$s Включите и выключите режим полёта, чтобы применить изменение.</string>
     <string name="modem_note_old_nr_bands">Если телефон по-прежнему держится за старые диапазоны 5G, вместо этого заблокируйте 5G на нужных, не более %1$d. Это заменит старую блокировку.</string>
-    <string name="modem_note_kept_lock_refused">Этот телефон сохранил старую блокировку после разблокировки и отклонил все варианты полного списка диапазонов, которые пробовал bunnylock.</string>
-    <string name="modem_note_kept_lock_renamed">Этот телефон сохранил старую блокировку после разблокировки, поэтому bunnylock явно перечислил все диапазоны заново.</string>
+    <string name="modem_note_kept_lock_refused">Этот телефон сохранил старую блокировку после разблокировки и отклонил все варианты полного списка диапазонов, которые пробовал Quick Band Lock.</string>
+    <string name="modem_note_kept_lock_renamed">Этот телефон сохранил старую блокировку после разблокировки, поэтому Quick Band Lock явно перечислил все диапазоны заново.</string>
     <string name="modem_note_nr_bands_limit">Он принимает только %1$d диапазонов 5G за раз, поэтому сейчас включены: %2$s.</string>
     <string name="modem_note_legacy_back">2G и 3G снова включены.</string>
     <string name="modem_note_qc_lte_off">Этот модем меняет блокировку соты LTE только при выключенном радиомодуле, поэтому режим полёта ненадолго включался.</string>
@@ -85,22 +85,22 @@
     <string name="modem_pick_band">Выберите хотя бы один диапазон.</string>
     <string name="modem_last_network">Хотя бы одна сеть должна оставаться включённой.</string>
     <string name="modem_nr_list_too_long">Этот телефон принимает только %1$d диапазонов 5G в одной блокировке, поэтому выберите не более %1$d.</string>
-    <string name="modem_note_needs_channels">Этому телефону нужны видимые частоты вместе с выбранными диапазонами, поэтому bunnylock включил их в блокировку.</string>
-    <string name="modem_note_bands_left_out">RIL этого телефона отклонил блокировку, включающую %1$s, поэтому bunnylock заблокировал остальные выбранные диапазоны.</string>
+    <string name="modem_note_needs_channels">Этому телефону нужны видимые частоты вместе с выбранными диапазонами, поэтому Quick Band Lock включил их в блокировку.</string>
+    <string name="modem_note_bands_left_out">RIL этого телефона отклонил блокировку, включающую %1$s, поэтому Quick Band Lock заблокировал остальные выбранные диапазоны.</string>
     <string name="modem_no_gsm_1800">RIL этого телефона не умеет указывать GSM 1800, поэтому 2G нельзя заблокировать только на 1800.</string>
     <string name="modem_note_gsm_1800_left_out">RIL этого телефона не умеет указывать GSM 1800, поэтому этот диапазон не вошёл в блокировку 2G.</string>
     <string name="modem_note_gsm_1800_off">RIL этого телефона не умеет указывать GSM 1800, поэтому этот диапазон остаётся выключенным, пока действует хотя бы одна блокировка. Попробуйте нажать «Снять всё», чтобы его вернуть.</string>
     <string name="modem_note_gsm_1800_off_needs_root">GSM 1800 теперь выключен: RIL этого телефона не умеет его указывать, а разблокировка его не возвращает. С root его снова включит «Снять всё» в бэкенде Qualcomm QMI.</string>
     <string name="modem_note_gsm_1800_still_off">GSM 1800 по-прежнему выключен: RIL этого телефона не умеет его указывать. С root его снова включит «Снять всё» в бэкенде Qualcomm QMI.</string>
-    <string name="modem_note_fell_back">Этот телефон переключился на 2G или 3G с блокировкой только диапазонов, поэтому блокировка была выполнена заново с видимыми частотами. Теперь bunnylock будет делать так на этом телефоне.</string>
+    <string name="modem_note_fell_back">Этот телефон переключился на 2G или 3G с блокировкой только диапазонов, поэтому блокировка была выполнена заново с видимыми частотами. Теперь Quick Band Lock будет делать так на этом телефоне.</string>
     <string name="modem_note_band_lock_ignored">Android принял блокировку %1$s, но телефон по-прежнему на %2$s. Похоже, этот модем не соблюдает блокировки диапазонов, отправленные таким способом.</string>
     <string name="modem_note_samsung_menu_hint">Вместо этого может сработать Samsung Band Menu на экране «Диапазоны».</string>
     <string name="modem_needs_visible_cell">Этому телефону нужна видимая сота в выбранных диапазонах %1$s, чтобы их заблокировать. Обновите список сот и повторите попытку.</string>
-    <string name="modem_blind_lock_reverted">Телефон не нашёл ни одной соты в выбранных диапазонах, поэтому bunnylock восстановил прежние диапазоны.</string>
-    <string name="modem_blind_lock_restore_failed">Телефон не нашёл ни одной соты в выбранных диапазонах, а восстановить прежние диапазоны bunnylock не смог. Нажмите «Снять всё», чтобы вернуть связь.</string>
+    <string name="modem_blind_lock_reverted">Телефон не нашёл ни одной соты в выбранных диапазонах, поэтому Quick Band Lock восстановил прежние диапазоны.</string>
+    <string name="modem_blind_lock_restore_failed">Телефон не нашёл ни одной соты в выбранных диапазонах, а восстановить прежние диапазоны Quick Band Lock не смог. Нажмите «Снять всё», чтобы вернуть связь.</string>
     <string name="modem_blind_lock_searching">В выбранных диапазонах %1$s не видно ни одной соты, поэтому телефону придётся её поискать. Это может занять минуту-две.</string>
 
-    <string name="modem_note_set_by_at">Android отклонил настройку, поэтому bunnylock задал её напрямую в модеме. Она действует до перезагрузки телефона.</string>
+    <string name="modem_note_set_by_at">Android отклонил настройку, поэтому Quick Band Lock задал её напрямую в модеме. Она действует до перезагрузки телефона.</string>
     <string name="modem_note_mode_airplane">Модем переключает режимы только при выключенном радиомодуле, поэтому режим полёта ненадолго включался.</string>
     <string name="modem_note_mode_reapplied">SIM %1$d осталась в старой сети, поэтому режим был задан снова с кратковременным включением режима полёта.</string>
     <string name="modem_note_mode_stayed">SIM %1$d осталась в старой сети. Включение и выключение режима полёта может применить режим.</string>
@@ -139,6 +139,6 @@
     <string name="modem_helper_no_answer">%1$s не ответил вовремя.</string>
     <string name="modem_root_start_failed">В root-доступе отказано или вспомогательный root-процесс не смог запуститься.</string>
     <string name="modem_root_timed_out">Root-доступ не был предоставлен вовремя. Проверьте менеджер root и повторите попытку.</string>
-    <string name="modem_no_su">Не удалось найти su. bunnylock требуется root (Magisk, KernelSU или APatch).</string>
+    <string name="modem_no_su">Не удалось найти su. Quick Band Lock требуется root (Magisk, KernelSU или APatch).</string>
     <string name="modem_root_wrong_uid">Вспомогательный root-процесс работает не от root (uid %1$d).</string>
 </resources>
