@@ -48,8 +48,10 @@ class PresetWidgetProvider : AppWidgetProvider() {
 
             val views = RemoteViews(context.packageName, R.layout.widget_preset)
             val label = overrideLabel ?: preset?.label ?: "SETUP"
+            val liveBand = PresetStore.loadLastLiveBand(context)
             val sub = overrideSub ?: when {
                 preset == null -> "tap"
+                isActive && liveBand != null -> "$liveBand · ON"
                 isActive -> "ON"
                 preset.isUnlockAll -> "ALL"
                 else -> "S${preset.sim}"

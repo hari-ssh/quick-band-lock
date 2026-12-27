@@ -48,9 +48,12 @@ class BandCycleTileService : TileService() {
         tile.icon = Icon.createWithResource(this, R.drawable.ic_qs_band)
         tile.label = overrideLabel ?: display?.label?.ifBlank { display.name } ?: "Band Lock"
 
+        val liveBand = PresetStore.loadLastLiveBand(this)
         val subtitle = overrideSubtitle ?: when {
             cycle.isEmpty() -> "No presets"
+            active != null && liveBand != null -> "$liveBand · ${activeIdx + 1}/${cycle.size}"
             active != null -> "${activeIdx + 1}/${cycle.size} · Tap"
+            liveBand != null -> "$liveBand · Tap"
             else -> "Tap to cycle"
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

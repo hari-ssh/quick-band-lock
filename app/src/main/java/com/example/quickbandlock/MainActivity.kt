@@ -106,8 +106,13 @@ class MainActivity : Activity() {
         btnRow.addView(refetchBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(btnRow)
 
+        val actionRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, 0, 0, dp(12))
+        }
+
         val cycleWidgetBtn = Button(this).apply {
-            text = "⇄ Add Quick Cycle Widget"
+            text = "⇄ Cycle Widget"
             setOnClickListener {
                 val count = PresetStore.loadCyclePresets(this@MainActivity).size
                 if (count == 0) {
@@ -120,10 +125,16 @@ class MainActivity : Activity() {
                 }
             }
         }
-        root.addView(cycleWidgetBtn, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { bottomMargin = dp(12) })
+        actionRow.addView(cycleWidgetBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            marginEnd = dp(8)
+        })
+
+        val testBandBtn = Button(this).apply {
+            text = "Test Band"
+            setOnClickListener { testCurrentBand() }
+        }
+        actionRow.addView(testBandBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        root.addView(actionRow)
 
         val header = TextView(this).apply {
             text = "Saved Presets"
@@ -397,6 +408,31 @@ class MainActivity : Activity() {
                 renderPresets()
             } else {
                 val err = result.exceptionOrNull()?.message ?: "Failed"
+                statusView.text = "Error: $err"
+                Toast.makeText(this@MainActivity, err, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun testCurrentBand() {
+        statusView.text = "Checking active band from modem..."
+        uiScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                ModemRunner.readCurrentBandStatus(this@MainActivity)
+            }
+            if (result.isSuccess) {
+                val report = result.getOrThrow()
+                statusView.text = report.summary
+                PresetWidgetProvider.updateAllWidgets(this@MainActivity)
+                CycleWidgetProvider.updateAllWidgets(this@MainActivity)
+                BandCycleTileService.requestTileRefresh(this@MainActivity)
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Current Active Band")
+                    .setMessage(report.details)
+                    .setPositiveButton("OK", null)
+                    .show()
+            } else {
+                val err = result.exceptionOrNull()?.message ?: "Could not read current band"
                 statusView.text = "Error: $err"
                 Toast.makeText(this@MainActivity, err, Toast.LENGTH_LONG).show()
             }

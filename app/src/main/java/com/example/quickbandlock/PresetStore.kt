@@ -114,6 +114,14 @@ object PresetStore {
     private const val KEY_ACTIVE_PREFIX = "active_sim_"
     private const val KEY_PENDING_PIN_PRESET = "pending_pin_preset"
     private const val KEY_RESTORE_PROMPTED = "restore_prompted"
+    private const val KEY_LAST_LIVE_BAND = "last_live_band"
+
+    fun saveLastLiveBand(context: Context, shortLabel: String?) {
+        prefs(context).edit().putString(KEY_LAST_LIVE_BAND, shortLabel).apply()
+    }
+
+    fun loadLastLiveBand(context: Context): String? =
+        prefs(context).getString(KEY_LAST_LIVE_BAND, null)?.takeIf { it.isNotBlank() }
 
     fun bandDisplayLabel(meta: BandGroupMeta, band: Int): String {
         val mhz = when (meta.key) {

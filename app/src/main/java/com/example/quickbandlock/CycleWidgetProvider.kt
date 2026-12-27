@@ -42,9 +42,12 @@ class CycleWidgetProvider : AppWidgetProvider() {
 
             val views = RemoteViews(context.packageName, R.layout.widget_preset)
             val label = overrideLabel ?: displayPreset?.label ?: "CYCLE"
+            val liveBand = PresetStore.loadLastLiveBand(context)
             val sub = overrideSub ?: when {
                 cycle.isEmpty() -> "setup"
+                active != null && liveBand != null -> "$liveBand · ${activeIdx + 1}/${cycle.size}"
                 active != null -> "⇄ ${activeIdx + 1}/${cycle.size}"
+                liveBand != null -> "$liveBand · tap"
                 else -> "⇄ tap"
             }
 
