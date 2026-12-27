@@ -14,6 +14,7 @@ data class BandPreset(
     val rats: Set<String>, // subset of {"2G", "3G", "4G", "5G"}
     val bands: Map<String, List<Int>>, // keys: Group.name ("NR", "NR_SA", "NR_NSA", "LTE", "WCDMA", "GSM")
     val isUnlockAll: Boolean = false,
+    val inCycle: Boolean = false,
 ) {
     fun summary(): String {
         if (isUnlockAll) return "SIM $sim · Auto / Unlock all bands"
@@ -38,6 +39,7 @@ data class BandPreset(
         put("sim", sim)
         put("rats", JSONArray(rats.toList()))
         put("isUnlockAll", isUnlockAll)
+        put("inCycle", inCycle)
         val bObj = JSONObject()
         bands.forEach { (k, v) -> bObj.put(k, JSONArray(v)) }
         put("bands", bObj)
@@ -69,6 +71,7 @@ data class BandPreset(
                 rats = rats,
                 bands = bands,
                 isUnlockAll = obj.optBoolean("isUnlockAll", false),
+                inCycle = obj.optBoolean("inCycle", false),
             )
         }
 
@@ -182,6 +185,27 @@ object PresetStore {
     fun deletePreset(context: Context, presetId: String) {
         val list = loadPresets(context).filterNot { it.id == presetId }
         savePresets(context, list)
+    }
+
+    fun toggleInCycle(context: Context, presetId: String): Boolean {
+        val list = loadPresets(context).toMutableList()
+        val idx = list.indexOfFirst { it.id == presetId }
+        if (idx < 0) return false
+        val updated = list[idx].copy(inCycle = !list[idx].inCycle)
+        list[idx] = updated
+        savePresets(context, list)
+        return updated.inCycle
+    }
+
+    fun loadCyclePresets(context: Context): List<BandPreset> =
+        loadPresets(context).filter { it.inCycle }
+
+    fun nextCyclePreset(context: Context): BandPreset? {
+        val cycle = loadCyclePresets(context)
+        if (cycle.isEmpty()) return null
+        if (cycle.size == 1) return cycle[0]
+        val activeIdx = cycle.indexOfFirst { getActivePreset(context, it.sim) == it.id }
+        return if (activeIdx < 0) cycle[0] else cycle[(activeIdx + 1) % cycle.size]
     }
 
     fun findPreset(context: Context, presetId: String?): BandPreset? {

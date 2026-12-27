@@ -27,6 +27,7 @@ class PresetEditorActivity : Activity() {
     private lateinit var labelInput: EditText
     private lateinit var ratBoxes: Map<String, CheckBox>
     private lateinit var bandsContainer: LinearLayout
+    private lateinit var cycleBox: CheckBox
 
     private val supportedBands by lazy { PresetStore.loadSupportedBands(this) }
     private val selectedBands = mutableMapOf<String, MutableSet<Int>>()
@@ -150,6 +151,14 @@ class PresetEditorActivity : Activity() {
             orientation = LinearLayout.VERTICAL
         }
         root.addView(bandsContainer)
+
+        cycleBox = CheckBox(this).apply {
+            text = "Include in Quick Cycle widget"
+            setTextColor(Color.WHITE)
+            isChecked = existing?.inCycle ?: false
+            setPadding(0, dp(10), 0, dp(4))
+        }
+        root.addView(cycleBox)
 
         val saveBtn = Button(this).apply {
             text = "Save Preset"
@@ -303,10 +312,12 @@ class PresetEditorActivity : Activity() {
             rats = rats.toSet(),
             bands = filteredBands,
             isUnlockAll = false,
+            inCycle = cycleBox.isChecked,
         )
 
         PresetStore.upsertPreset(this, preset)
         PresetWidgetProvider.updateAllWidgets(this)
+        CycleWidgetProvider.updateAllWidgets(this)
         Toast.makeText(this, "Saved: ${preset.name}", Toast.LENGTH_SHORT).show()
 
         if (pinAfter) {

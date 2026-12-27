@@ -48,5 +48,18 @@
                 android:resource="@xml/preset_widget_info" />
         </receiver>
 
+        <receiver
+            android:name=".CycleWidgetProvider"
+            android:exported="true"
+            android:label="Quick Band Cycle">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.example.quickbandlock.ACTION_CYCLE_PRESET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/cycle_widget_info" />
+        </receiver>
+
     </application>
 </manifest>

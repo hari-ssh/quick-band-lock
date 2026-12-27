@@ -93,6 +93,25 @@ class MainActivity : Activity() {
         btnRow.addView(refetchBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(btnRow)
 
+        val cycleWidgetBtn = Button(this).apply {
+            text = "⇄ Add Quick Cycle Widget"
+            setOnClickListener {
+                val count = PresetStore.loadCyclePresets(this@MainActivity).size
+                if (count == 0) {
+                    Toast.makeText(this@MainActivity, "Tap \"Cycle\" on 2+ presets below first to add them to the rotation", Toast.LENGTH_LONG).show()
+                    return@setOnClickListener
+                }
+                val ok = CycleWidgetProvider.requestPinWidget(this@MainActivity)
+                if (!ok) {
+                    Toast.makeText(this@MainActivity, "Add manually: long-press home screen → Widgets → Quick Band Cycle", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+        root.addView(cycleWidgetBtn, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(12) })
+
         val header = TextView(this).apply {
             text = "Saved Presets"
             textSize = 16f
@@ -252,6 +271,19 @@ class MainActivity : Activity() {
                 }
             })
 
+            actions.addView(Button(this).apply {
+                text = if (preset.inCycle) "⇄ On" else "Cycle"
+                textSize = 11f
+                setTextColor(Color.parseColor(if (preset.inCycle) "#34D399" else "#E5E7EB"))
+                setOnClickListener {
+                    val nowInCycle = PresetStore.toggleInCycle(this@MainActivity, preset.id)
+                    CycleWidgetProvider.updateAllWidgets(this@MainActivity)
+                    renderPresets()
+                    val msg = if (nowInCycle) "Added ${preset.name} to Quick Cycle" else "Removed ${preset.name} from Quick Cycle"
+                    Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+                }
+            })
+
             if (!preset.isUnlockAll) {
                 actions.addView(Button(this).apply {
                     text = "Edit"
@@ -271,6 +303,7 @@ class MainActivity : Activity() {
                             .setPositiveButton("Delete") { _, _ ->
                                 PresetStore.deletePreset(this@MainActivity, preset.id)
                                 PresetWidgetProvider.updateAllWidgets(this@MainActivity)
+                                CycleWidgetProvider.updateAllWidgets(this@MainActivity)
                                 renderPresets()
                             }
                             .setNegativeButton("Cancel", null)
@@ -298,6 +331,7 @@ class MainActivity : Activity() {
             if (result.isSuccess) {
                 statusView.text = result.getOrNull()
                 PresetWidgetProvider.updateAllWidgets(this@MainActivity)
+                CycleWidgetProvider.updateAllWidgets(this@MainActivity)
                 renderPresets()
             } else {
                 val err = result.exceptionOrNull()?.message ?: "Failed"

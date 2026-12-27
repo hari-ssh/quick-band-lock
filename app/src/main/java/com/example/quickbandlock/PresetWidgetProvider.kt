@@ -144,6 +144,7 @@ class PresetWidgetProvider : AppWidgetProvider() {
             Handler(Looper.getMainLooper()).post {
                 if (result.isSuccess) {
                     updateAllWidgets(appContext)
+                    CycleWidgetProvider.updateAllWidgets(appContext)
                     Toast.makeText(appContext, result.getOrNull(), Toast.LENGTH_SHORT).show()
                 } else {
                     val err = result.exceptionOrNull()?.message ?: "Error"
